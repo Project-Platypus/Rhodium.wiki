@@ -1,7 +1,7 @@
 
 ## Native Functions
 
-Native functions are functions written in C, C++, Fortran, or any other language that is compiled into a machine-specific binary file, such as a DLL on Windows or shared object file on Linux.  In order to bind Rhodium to such functions, some additional information is required.
+Native functions are functions written in C, C++, Fortran, or any other language that are compiled into a machine-specific binary file, such as a DLL on Windows or shared object on Linux.  In Rhodium, we use the `NativeModel` class from the `rhodium.ffi` package.  How one binds a Rhodium parameters and responses to the native function depends on how the function is defined.
 
 ### Function with a Return Value
 
@@ -14,7 +14,7 @@ double example1(double x, double y) {
 }
 ```
 
-In Rhodium, we use the `NativeModel` class from the `rhodium.ffi` package.  The only additional information required is the type of the arguments and return value.
+The only additional information required is the type of the arguments and return value.
 
 ```python
 from rhodium.ffi import NativeModel
@@ -27,7 +27,7 @@ model.responses = [Response("z", type="double")]
 
 ### Returning Value via a Pointer
 
-It is a common practice in C to return values using pointers.  For example, the function below returns the value z via a pointer:
+It is a common practice in C to return values using pointers.  For example, the function below returns the value `z` via a pointer:
 
 ```c
 
@@ -90,7 +90,7 @@ void example4(double* x, double* y, long n, double* z) {
 }
 ```
 
-To handle this case in Rhodium requires three changes.  First, we use the type `"double*"`.  Second, we introduce a new `Parameter` for the length argument, `n`.  Finally, we associate the arrays to the length argument by using `len_arg="n"`.  In this example, we require arrays `x`, `y`, and `z` to all be of length `n`.
+To handle this case in Rhodium requires three changes.  First, we use the type `"double*"` to indicate the arguments are "an array of doubles".  Second, we introduce a new `Parameter` for the length argument, `n`.  Finally, we associate the arrays to the length argument by using `len_arg="n"`.  In this example, we require arrays `x`, `y`, and `z` to all be of length `n`.
 
 ```python
 
@@ -102,6 +102,29 @@ To handle this case in Rhodium requires three changes.  First, we use the type `
 ```
 
 _Note: When evaluating policies with Rhodium, it is not necessary to set the value of `n`.  Instead, Rhodium knows it is a length argument and will automatically populate the value using the lengths of the arrays._
+
+## R
+
+Use `RModel` from the `rhodium.rbridge` package.  This uses the `pyper` module to call R code from Python.  The `pyper` module will freeze if you provide a script with incomplete statements; therefore, it is strongly recommended you test the R code before using with Rhodium.  Lets suppose we have the R script `script.R` with the following content:
+
+```R
+
+f <- function(x, y) {
+	return(x*y);
+}
+```
+
+This code defines the function `f` with two inputs, `x` and `y`. and one output.  The Rhodium model would look like:
+
+```python
+
+from rhodium.rbridge import RModel
+
+model = RModel("script.R", "f")
+model.parameters = [Parameter("x"),
+                    Parameter("y")]
+model.responses = [Response("z")]
+```
 
 ## Excel
 
