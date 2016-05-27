@@ -1,4 +1,107 @@
 
+## Native Functions
+
+Native functions are functions written in C, C++, Fortran, or any other language that is compiled into a machine-specific binary file, such as a DLL on Windows or shared object file on Linux.  In order to bind Rhodium to such functions, some additional information is required.
+
+### Function with a Return Value
+
+Suppose we have the following function in C, which returns a value.
+
+```c
+
+double example1(double x, double y) {
+    return x * y;
+}
+```
+
+In Rhodium, we use the `NativeModel` class from the `rhodium.ffi` package.  The only additional information required is the type of the arguments and return value.
+
+```python
+from rhodium.ffi import NativeModel
+
+model = NativeModel("examples.dll", "example1")
+model.parameters = [Parameter("x", type="double"),
+                    Parameter("y", type="double")]
+model.responses = [Response("z", type="double")]
+```
+
+### Returning Value via a Pointer
+
+It is a common practice in C to return values using pointers.  For example, the function below returns the value z via a pointer:
+
+```c
+
+void example2(double x, double y, double* z) {
+	*z = x * y;
+}
+```
+
+Simply set the `asarg` argument to `True` to treat the response as an argument pointer.
+
+```python
+
+model = NativeModel("examples.dll", "example2")
+model.parameters = [Parameter("x", type="double"),
+                    Parameter("y", type="double")]
+model.responses = [Response("z", type="double", asarg=True)]
+```
+
+Rhodium assumes that the order of the parameters and responses matches the order of arguments to the C function.  If this is not the case, you can specify the `order` argument.  
+
+### Passing Fixed-Length Arrays
+
+Suppose our C function accepts an array argument of known length.  For example, here the array will contain 10 elements.
+
+```c
+
+double example3(double* x) {
+	int i;
+	double sum = 0.0;
+
+	for (i = 0; i < 10; i++) {
+		sum += x[i];
+	}
+
+	return sum;
+}
+```
+
+In Rhodium, we define the type as `"double*10"` to indicate its type is "an array of 10 doubles".
+
+```python
+
+model = NativeModel("examples.dll", "example3")
+model.parameters = [Parameter("x", type="double*10")]
+model.responses = [Response("sum", type="double")]
+```
+
+### Passing Variable-Length Arrays
+
+Suppose instead the array is of variable length.  Typically in C this is handled by introducing a length argument, `n`, as shown below:
+
+```c
+
+void example4(double* x, double* y, long n, double* z) {
+	int i;
+
+	for (i = 0; i < n; i++) {
+		z[i] = x[i] + y[i];
+	}
+}
+```
+
+To handle this case in Rhodium requires three changes.  First, we use the type `"double*"`.  Second, we introduce a new `Parameter` for the length argument, `n`.  Finally, we associate the arrays to the length argument by using `len_arg="n"`.  In this example, we require arrays `x`, `y`, and `z` to all be of length `n`.
+
+```python
+
+        model = NativeModel("examples.dll", "example4")
+        model.parameters = [Parameter("x", type="double*", len_arg="n"),
+                            Parameter("y", type="double*", len_arg="n"),
+                            Parameter("n", type="int")]
+        model.responses = [Response("z", type="double*", len_arg="n", asarg=True)]
+```
+
+_Note: When evaluating policies with Rhodium, it is not necessary to set the value of `n`.  Instead, Rhodium knows it is a length argument and will automatically populate the value using the lengths of the arrays._
 
 ## Excel
 
