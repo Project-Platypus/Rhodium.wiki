@@ -1,4 +1,5 @@
-Welcome to the Rhodium wiki!
+Welcome to Rhodium, an open source Python library for robust decision making and exploratory modelling.  Please use the links below to learn more about using Rhodium.
 
-[Philosophy](Philosophy)
-[Models](Models)
+1. [Philosophy](Philosophy)
+2. [Building Rhodium Models](Building)
+3. [Models](Models)
