@@ -1,3 +1,4 @@
+In addition to creating a Python model using `Model`, specialized models also exist that can interoperate with models defined elsewhere.  This page details other supported models.
 
 ## Native Functions
 
