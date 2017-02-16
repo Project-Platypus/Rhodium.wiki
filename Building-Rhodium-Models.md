@@ -1,5 +1,3 @@
-# Building Rhodium Models #
-
 At the core of any project using Rhodium is the Rhodium model.  The model contains all of the information about the problem under study, including identifying the parameters, responses, levers, and uncertainties.  Rhodium collects all this information upfront and references it later in the analysis and plotting codes.  The first step is defining a model, which in this example is a Python function.
 
 ```python
