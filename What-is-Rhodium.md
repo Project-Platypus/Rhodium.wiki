@@ -1,0 +1,1 @@
+Rhodium is a Python module for Robust Decision Making (RDM) and Multiobjective Robust Decision Making (MORDM).  In addition to providing specific analysis routines for RDM and MORDM, Rhodium can more generally be thought of as the "glue" between a computational model and analysis codes.
