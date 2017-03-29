@@ -116,7 +116,7 @@ The above method of specifying the parameters, responses, levers, and uncertaint
 
 @RhodiumModel()
 @Responses(Minimize("max_P"), Maximize("utility"), Maximize("inertia"), Maximize("reliability"))
-@Constraint("reliability >= 0.95")
+@Constraints("reliability >= 0.95")
 def lake_problem(
          pollution_limit = Real(0.0, 0.1, length=100),       # lever specifying yearly pollution limits
          b = Uniform(0.1, 0.45, default_value=0.42),         # decay rate for P in lake (0.42 = irreversible)
